@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>Cyber Vulnerability Scanner</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Orbitron',sans-serif;
+}
+
+body{
+    background:#050816;
+    overflow:hidden;
+    color:#00ffcc;
+}
+
+canvas{
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:-1;
+}
+
+.container{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    padding:20px;
+}
+
+.card{
+    width:850px;
+    background:rgba(10,15,30,0.75);
+    border:1px solid rgba(0,255,255,0.2);
+    backdrop-filter: blur(20px);
+    border-radius:25px;
+    padding:35px;
+    box-shadow:
+    0 0 20px #00fff2,
+    0 0 50px rgba(0,255,255,0.2);
+    animation: pulse 2s infinite alternate;
+}
+
+@keyframes pulse{
+    from{
+        box-shadow:
+        0 0 15px #00fff2,
+        0 0 30px rgba(0,255,255,.3);
+    }
+    to{
+        box-shadow:
+        0 0 35px #00fff2,
+        0 0 80px rgba(0,255,255,.4);
+    }
+}
+
+h1{
+    text-align:center;
+    font-size:42px;
+    text-shadow:
+    0 0 10px #00fff2,
+    0 0 25px #00fff2;
+    margin-bottom:25px;
+}
+
+.subtitle{
+    text-align:center;
+    color:#7efcff;
+    margin-bottom:25px;
+}
+
+.input-box{
+    display:flex;
+    gap:15px;
+}
+
+input{
+    flex:1;
+    padding:18px;
+    background:#0d1228;
+    border:2px solid #00ffee;
+    border-radius:12px;
+    color:#00ffee;
+    outline:none;
+    font-size:16px;
+    box-shadow:0 0 20px rgba(0,255,255,.2);
+}
+
+input::placeholder{
+    color:#78dede;
+}
+
+button{
+    background:#00ffee;
+    color:#02111d;
+    border:none;
+    padding:18px 30px;
+    border-radius:12px;
+    cursor:pointer;
+    font-weight:bold;
+    transition:.3s;
+    box-shadow:0 0 20px #00ffee;
+}
+
+button:hover{
+    transform:scale(1.08);
+    box-shadow:
+    0 0 20px #00ffee,
+    0 0 50px #00ffee;
+}
+
+.scan-area{
+    margin-top:30px;
+    display:none;
+}
+
+.scan-text{
+    margin-bottom:10px;
+}
+
+.progress{
+    height:18px;
+    background:#111;
+    border-radius:50px;
+    overflow:hidden;
+    border:1px solid #00ffee;
+}
+
+.progress-bar{
+    width:0%;
+    height:100%;
+    background:linear-gradient(90deg,#00ffee,#00ff88);
+    box-shadow:0 0 20px #00ffee;
+    transition:width .3s ease;
+}
+
+.result{
+    margin-top:25px;
+    display:grid;
+    grid-template-columns: repeat(auto-fit,minmax(230px,1fr));
+    gap:20px;
+}
+
+.card-box{
+    background:#08101f;
+    border:1px solid rgba(0,255,255,.25);
+    border-radius:18px;
+    padding:22px;
+    box-shadow:0 0 25px rgba(0,255,255,.15);
+    animation: float 2s infinite alternate;
+}
+
+@keyframes float{
+    from{
+        transform:translateY(0px);
+    }
+    to{
+        transform:translateY(-8px);
+    }
+}
+
+.card-box h3{
+    color:#00ffee;
+    margin-bottom:10px;
+}
+
+.safe{
+    color:#00ff88;
+}
+
+.warning{
+    color:#ff5050;
+}
+
+.footer{
+    margin-top:25px;
+    text-align:center;
+    color:#7fffe8;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="container">
+    <div class="card">
+
+        <h1>CYBER VULNERABILITY SCANNER</h1>
+
+        <p class="subtitle">
+            AI-Based Security Threat Detection System
+        </p>
+
+        <div class="input-box">
+            <input
+            type="text"
+            id="target"
+            placeholder="Enter Website / IP">
+
+            <button onclick="startScan()">
+                Scan Target
+            </button>
+        </div>
+
+        <div class="scan-area" id="scanArea">
+
+            <div class="scan-text">
+                Initializing Cyber Scan...
+            </div>
+
+            <div class="progress">
+                <div class="progress-bar"
+                id="progressBar"></div>
+            </div>
+
+        </div>
+
+        <div class="result" id="result"></div>
+
+        <div class="footer">
+            Secure • Detect • Protect
+        </div>
+
+    </div>
+</div>
+
+<script>
+function startScan(){
+
+    const target =
+    document.getElementById("target").value;
+
+    if(target===""){
+        alert("Enter website or IP");
+        return;
+    }
+
+    const scanArea =
+    document.getElementById("scanArea");
+
+    const bar =
+    document.getElementById("progressBar");
+
+    const result =
+    document.getElementById("result");
+
+    scanArea.style.display="block";
+    result.innerHTML="";
+    bar.style.width="0%";
+
+    let width=0;
+
+    const fakeResults=[
+        {
+            title:"Firewall Status",
+            value:"ACTIVE",
+            class:"safe"
+        },
+        {
+            title:"SQL Injection",
+            value:"LOW RISK",
+            class:"safe"
+        },
+        {
+            title:"Open Ports",
+            value:"Port 80, 443",
+            class:"warning"
+        },
+        {
+            title:"Password Security",
+            value:"MEDIUM",
+            class:"warning"
+        },
+        {
+            title:"Phishing Risk",
+            value:"LOW",
+            class:"safe"
+        },
+        {
+            title:"System Vulnerability",
+            value:"2 Threats Found",
+            class:"warning"
+        }
+    ];
+
+    const interval=setInterval(()=>{
+
+        width+=2;
+        bar.style.width=width+"%";
+
+        if(width>=100){
+
+            clearInterval(interval);
+
+            fakeResults.forEach(item=>{
+
+                result.innerHTML+=`
+                <div class="card-box">
+                    <h3>${item.title}</h3>
+                    <p class="${item.class}">
+                        ${item.value}
+                    </p>
+                </div>`;
+            });
+
+        }
+
+    },60);
+}
+
+/* Matrix Neon Background */
+
+const canvas =
+document.getElementById("bg");
+
+const ctx =
+canvas.getContext("2d");
+
+canvas.width=
+window.innerWidth;
+
+canvas.height=
+window.innerHeight;
+
+const letters=
+"01";
+
+const fontSize=16;
+const columns=
+canvas.width/fontSize;
+
+const drops=[];
+
+for(let i=0;i<columns;i++){
+    drops[i]=1;
+}
+
+function draw(){
+
+    ctx.fillStyle=
+    "rgba(5,8,22,0.08)";
+    ctx.fillRect(
+    0,0,
+    canvas.width,
+    canvas.height
+    );
+
+    ctx.fillStyle=
+    "#00ffee";
+
+    ctx.font=
+    fontSize+"px monospace";
+
+    for(let i=0;i<drops.length;i++){
+
+        const text=
+        letters[
+        Math.floor(
+        Math.random()*letters.length
+        )];
+
+        ctx.fillText(
+        text,
+        i*fontSize,
+        drops[i]*fontSize
+        );
+
+        if(
+        drops[i]*fontSize>
+        canvas.height
+        &&
+        Math.random()>0.97
+        ){
+            drops[i]=0;
+        }
+
+        drops[i]++;
+    }
+}
+
+setInterval(draw,35);
+</script>
+
+</body>
+</html>
